@@ -23,7 +23,7 @@ git push origin main
 
 ## 一步发布已审阅周报
 
-在私有仓库 PR **读过摘要和来源后**，用 GitHub CLI 执行一条命令。此命令明确授权将指定 PR 公开到 Pages，并在成功后合并该 PR。它会校验 PR 来源、分支名、只修改当天的周报文件及报告状态；不会复制整个私有仓库。
+在私有仓库 PR **读过摘要和来源后**，用 GitHub CLI 执行一条命令。此命令明确授权将指定 PR 公开到 Pages，并在成功后合并该 PR。它会校验 PR 作者、来源分支和仅修改当天周报文件；不会复制整个私有仓库。运行命令本身就是你对该 PR 的明确公开授权。
 
 ```sh
 python3 scripts/publish_reviewed.py --pr 12 --date 2026-12-16 --confirm-public

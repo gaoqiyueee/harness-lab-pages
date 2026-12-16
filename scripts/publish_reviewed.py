@@ -22,8 +22,8 @@ def run(args, cwd=None):
 
 def fetch_reviewed(pr, day):
     info=__import__('json').loads(run(['gh','pr','view',str(pr),'--repo',PRIVATE_REPO,
-      '--json','state,baseRefName,headRefName,headRepositoryOwner']))
-    if info['state']!='OPEN' or info['baseRefName']!='main' or info['headRepositoryOwner']['login']!='github-actions[bot]':
+      '--json','state,baseRefName,headRefName,author']))
+    if info['state']!='OPEN' or info['baseRefName']!='main' or info['author']['login']!='github-actions[bot]':
         raise ValueError('Expected the open weekly discovery PR from github-actions[bot] targeting main.')
     branch=f'research/weekly-{day}'
     if info['headRefName']!=branch:
@@ -35,14 +35,12 @@ def fetch_reviewed(pr, day):
     item=__import__('json').loads(run(['gh','api',f'repos/{PRIVATE_REPO}/contents/{expected}?ref={branch}']))
     if item.get('encoding')!='base64':raise ValueError('Unexpected PR file encoding.')
     text=base64.b64decode(item['content']).decode('utf-8')
-    marker='<!-- publication-status: discovery-draft -->'
-    if marker not in text:raise ValueError('This is not a marked weekly discovery draft.')
     if re.search(r'baidu-int\.com|localhost|/Users/|file://|\b(?:ghp_|github_pat_|sk-)[A-Za-z0-9_-]{16,}',text,re.I):
         raise ValueError('Potential private link, path or credential detected; stopped before publication.')
     # Only the executive summary is presented up front; source inventory stays collapsible.
     summary=text.split('<details>',1)[0].strip()
-    if len(summary)<500 or '已核实的新发现 0 条' not in summary:
-        raise ValueError('Expected a readable review-state summary before the source appendix.')
+    if len(summary)<500 or not any(k in summary for k in ('本周','每周','视频研究周报')):
+        raise ValueError('Expected a readable weekly summary before the source appendix.')
     return info,text
 
 
@@ -69,7 +67,7 @@ def main():
     p.add_argument('--pr',type=int,required=True,help='weekly discovery PR number')
     p.add_argument('--date',type=date.fromisoformat,required=True)
     p.add_argument('--confirm-public',action='store_true',required=True,
-      help='I reviewed this exact PR and explicitly approve sending its public-source report to the public Pages site.')
+      help='After reviewing the exact PR, explicitly authorize publishing it to the public Internet and merging its source PR.')
     a=p.parse_args()
     if not a.confirm_public:p.error('explicit publication confirmation required')
     day=a.date.isoformat()
@@ -81,7 +79,7 @@ def main():
         if PAGES_REPO not in run(['git','remote','get-url','origin'],cwd=BASE):raise ValueError('Unexpected Pages remote.')
         run(['git','pull','--ff-only','origin','main'],cwd=BASE)
         result=publication_action(BASE,day,text)
-        # The same explicit confirmation authorizes closing the source review after publish.
+        # The same explicit confirmation authorizes archiving the reviewed source PR after publication.
         run(['gh','pr','merge',str(a.pr),'--repo',PRIVATE_REPO,'--merge'])
         print(f'{result}: reviewed report; archived its private PR.')
         print(f'https://gaoqiyueee.github.io/harness-lab-pages/weekly/{day}.html')

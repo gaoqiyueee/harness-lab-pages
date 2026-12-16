@@ -3,7 +3,7 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
-from scripts.publish_reviewed import publication_action
+from scripts.publish_reviewed import publication_action, fetch_reviewed
 
 class Publish(unittest.TestCase):
     def test_idempotent_after_pages_push_before_pr_merge(self):
@@ -20,3 +20,12 @@ class Publish(unittest.TestCase):
             with patch('scripts.publish_reviewed.subprocess.run',return_value=proc):
                 with self.assertRaisesRegex(ValueError,'refusing to overwrite'):
                     publication_action(root,'2026-12-16','new')
+
+    def test_validates_bot_author_and_date_branch(self):
+        import json
+        from unittest.mock import patch
+        info={'state':'OPEN','baseRefName':'main','headRefName':'research/weekly-2026-12-16','author':{'login':'github-actions[bot]'}}
+        report='\n'.join(['# Weekly']+['本周摘要：已经人工阅读并确认可以公开。']*35+['<details>','raw','</details>'])
+        content={'encoding':'base64','content':__import__('base64').b64encode(report.encode()).decode()}
+        with patch('scripts.publish_reviewed.run',side_effect=[json.dumps(info),'research/weekly/2026-12-16.md',json.dumps(content)]):
+            self.assertEqual(fetch_reviewed(7,'2026-12-16')[1],report)
