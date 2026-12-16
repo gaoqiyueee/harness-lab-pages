@@ -36,6 +36,11 @@ def main():
     if re.search(r'baidu-int\.com|localhost|/Users/|file://|\b(?:ghp_|github_pat_|sk-)[A-Za-z0-9_-]{16,}',report,re.I):
         p.error('suspected private link, path or credential; redact and re-review before exporting')
     if not report.strip(): p.error('empty report')
+    if '<!-- publication-status: reviewed -->' not in report:
+        p.error('report is a discovery draft. A human must curate a readable brief, verify primary sources, and mark publication-status: reviewed before export.')
+    summary=report.split('<details>',1)[0]
+    if len(summary.strip()) < 700 or '本周' not in summary:
+        p.error('public summary is too thin; write a readable weekly brief before export')
     (BASE/'weekly').mkdir(exist_ok=True)
     (BASE/'weekly'/f'{day}.md').write_text(report,encoding='utf-8')
     print(f'{build(BASE/"weekly",BASE/"docs/weekly")} issue(s) rendered; inspect and commit explicitly.')
