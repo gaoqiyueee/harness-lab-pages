@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视频，如何挤进大模型？| 3Blue1Brown 式视觉笔记 · 加厚版</title>
+<style>
+  :root{
+    --bg:#080b11; --bg2:#0b1019; --panel:#0e1521;
+    --ink:#e9eff9; --body:#c2cfe1; --muted:#8b9bb4; --line:#1b2536;
+    --blue:#58C4DD; --yellow:#F4D345; --green:#83C167; --red:#FC6255; --purple:#9A72AC;
+    --serif:Georgia,"Songti SC","Noto Serif SC","Source Han Serif SC",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.82;-webkit-font-smoothing:antialiased}
+  .bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(88,196,221,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(88,196,221,.035) 1px,transparent 1px);background-size:52px 52px;mask-image:radial-gradient(1000px 700px at 50% 0%,#000 0%,transparent 82%)}
+  .bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(700px 420px at 15% 5%,rgba(88,196,221,.09),transparent 65%),radial-gradient(600px 360px at 85% 18%,rgba(154,114,172,.08),transparent 65%),radial-gradient(700px 420px at 55% 92%,rgba(131,193,103,.05),transparent 70%)}
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 26px}
+  a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(88,196,221,.25)}
+  a:hover{color:var(--yellow);border-bottom-color:rgba(244,211,69,.45)}
+  .hero{padding:84px 0 52px;border-bottom:1px solid var(--line);position:relative;z-index:1}
+  .series{font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--blue);font-weight:700}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(40px,7vw,76px);line-height:1.08;letter-spacing:-.025em;margin:18px 0 16px}
+  h1 .c-blue{color:var(--blue)}
+  .dek{font-size:clamp(17px,2.2vw,22px);line-height:1.6;color:#b7c6da;max-width:800px;margin:0}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;font-size:13px;color:var(--muted)}
+  .meta b{color:var(--ink);font-weight:600}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(244,211,69,.35);color:var(--yellow);background:rgba(244,211,69,.07)}
+  .hero-visual{margin-top:36px;display:grid;grid-template-columns:repeat(24,1fr);gap:4px;max-width:620px}
+  .hero-visual i{aspect-ratio:1;border-radius:2px;background:#142033;animation:pulse 5s ease-in-out infinite}
+  .hero-visual i:nth-child(7n){background:rgba(88,196,221,.55)}
+  .hero-visual i:nth-child(11n){background:rgba(244,211,69,.65)}
+  .hero-visual i:nth-child(17n){background:rgba(131,193,103,.55)}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .toc{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:30px;font-size:12.5px}
+  .toc a{color:#8fa3bd;border-bottom:none}
+  .toc a:hover{color:var(--blue)}
+  .toc span{color:#2c405e}
+  .chapter{position:relative;padding:64px 0 56px;border-bottom:1px solid var(--line);z-index:1}
+  .chapter-no{position:absolute;left:-8px;top:38px;font-family:var(--serif);font-size:clamp(64px,10vw,128px);line-height:1;color:transparent;-webkit-text-stroke:1px #263750;user-select:none;pointer-events:none}
+  .chapter h2{font-family:var(--serif);font-weight:600;font-size:clamp(27px,3.8vw,44px);line-height:1.22;letter-spacing:-.015em;margin:0 0 22px}
+  .chapter h3{font-family:var(--serif);font-size:clamp(19px,2.4vw,26px);font-weight:600;margin:40px 0 12px;letter-spacing:-.01em}
+  .chapter h4{font-family:var(--serif);font-size:18px;font-weight:600;margin:26px 0 8px}
+  .chapter p{color:var(--body);max-width:830px;margin:0 0 16px}
+  .lead{font-size:19px;color:#dbe6f6}
+  .hl-b{color:var(--blue);font-weight:600}.hl-y{color:var(--yellow);font-weight:600}.hl-g{color:var(--green);font-weight:600}.hl-r{color:var(--red);font-weight:600}.hl-p{color:var(--purple);font-weight:600}.hl-o{color:#F78C6C;font-weight:600}
+  .math{font-family:var(--serif);font-size:clamp(22px,3.2vw,36px);color:var(--yellow);text-align:center;margin:28px 0;letter-spacing:.02em}
+  .math small{display:block;font-family:var(--sans);font-size:13px;color:var(--muted);letter-spacing:.04em;margin-top:8px}
+  .note{border-left:2px solid var(--blue);padding:12px 0 12px 18px;margin:26px 0;background:linear-gradient(90deg,rgba(88,196,221,.07),transparent 70%);color:#d3e6f2;max-width:840px}
+  .note.warn{border-left-color:var(--yellow);background:linear-gradient(90deg,rgba(244,211,69,.07),transparent 70%)}
+  .note.good{border-left-color:var(--green);background:linear-gradient(90deg,rgba(131,193,103,.07),transparent 70%)}
+  .note.red{border-left-color:var(--red);background:linear-gradient(90deg,rgba(252,98,85,.07),transparent 70%)}
+  .note b{color:#fff}
+  .frame-strip{display:flex;gap:8px;margin:24px 0 6px;overflow-x:auto;padding-bottom:8px}
+  .frame{flex:0 0 92px;height:62px;border:1px solid #2a3a52;border-radius:6px;background:linear-gradient(135deg,#121c2b,#0c131e);position:relative;overflow:hidden}
+  .frame::before{content:"";position:absolute;inset:0;background:radial-gradient(18px 26px at 50% 45%,rgba(88,196,221,.16),transparent 70%)}
+  .frame.hot{border-color:var(--yellow);box-shadow:0 0 20px rgba(244,211,69,.18)}
+  .frame.hot::before{background:radial-gradient(18px 26px at 50% 45%,rgba(244,211,69,.35),transparent 70%)}
+  .frame span{position:absolute;bottom:5px;left:7px;font-size:10px;color:var(--muted);font-family:var(--mono)}
+  .book-grid{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;max-width:560px;margin:22px 0 8px}
+  .book{height:30px;border-radius:2px;background:#182538;border:1px solid #223148}
+  .book.on{background:rgba(244,211,69,.18);border-color:rgba(244,211,69,.45)}
+  .caption{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  .pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:26px 0}
+  .pipe .node{border:1px solid #263750;background:#0e1725;border-radius:10px;padding:10px 14px;font-size:13.5px;color:#d7e3f2}
+  .pipe .node.hot{border-color:var(--blue);color:var(--blue)}
+  .pipe .arr{color:#4a5c77;font-weight:700}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+  .split .box{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:rgba(14,21,33,.7)}
+  .split .box h4{font-family:var(--serif);font-size:17px;margin:0 0 8px}
+  .split .box p{font-size:14px;margin:0;color:#aebdd2}
+  .four{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+  .four .q{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:rgba(14,21,33,.72)}
+  .four .q .idx{font-family:var(--serif);font-size:30px;color:#2c405e;line-height:1;margin-bottom:6px}
+  .four .q h4{font-family:var(--serif);font-size:18px;margin:0 0 6px}
+  .four .q p{font-size:14px;margin:0;color:#aebdd2}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:24px 0;background:rgba(11,16,25,.6)}
+  table{border-collapse:collapse;width:100%;min-width:720px;font-size:13.5px}
+  th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;color:#c6d3e5}
+  th{background:#101827;color:#dce8f8;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td b{color:#fff}
+  code{font-family:var(--mono);font-size:12.5px;color:#b9d7e8;background:#101827;padding:1px 5px;border-radius:4px}
+  .code{background:#0a0f18;border:1px solid #1d2a3f;border-radius:10px;padding:16px 18px;overflow-x:auto;margin:20px 0;font-family:var(--mono);font-size:12.5px;line-height:1.7;color:#c9d9ea;white-space:pre-wrap}
+  .code .c{color:#6f86a6}.code .k{color:#C792EA}.code .s{color:#C3E88D}.code .n{color:#F78C6C}
+  .methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0}
+  .method{border:1px solid var(--line);border-radius:12px;padding:16px 17px;background:rgba(14,21,33,.72)}
+  .method h4{font-family:var(--serif);font-size:16px;margin:0 0 6px;color:#fff}
+  .method p{font-size:13px;margin:0;color:#a9b9cf}
+  .tag{display:inline-block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-bottom:8px}
+  .tag.blue{color:var(--blue);background:rgba(88,196,221,.1);border:1px solid rgba(88,196,221,.25)}
+  .tag.yellow{color:var(--yellow);background:rgba(244,211,69,.08);border:1px solid rgba(244,211,69,.22)}
+  .tag.green{color:var(--green);background:rgba(131,193,103,.08);border:1px solid rgba(131,193,103,.22)}
+  .tag.red{color:var(--red);background:rgba(252,98,85,.08);border:1px solid rgba(252,98,85,.22)}
+  .tag.purple{color:var(--purple);background:rgba(154,114,172,.08);border:1px solid rgba(154,114,172,.22)}
+  .timeline{margin:28px 0}
+  .bar{height:34px;border-radius:6px;background:#142033;border:1px solid #23344d;position:relative;overflow:hidden}
+  .bar .coarse{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(88,196,221,.5) 0 2px,transparent 2px 34px)}
+  .bar .seg{position:absolute;top:0;bottom:0;background:rgba(244,211,69,.22);border-left:1px solid var(--yellow);border-right:1px solid var(--yellow)}
+  .bar .seg.a{left:18%;width:13%}.bar .seg.b{left:62%;width:10%}
+  .tl-label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px;font-family:var(--mono)}
+  .tl-notes{display:flex;gap:20px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:#aebdd2}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  .ref-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+  .ref{border:1px solid var(--line);border-radius:10px;padding:13px 15px;background:rgba(14,21,33,.66)}
+  .ref h4{font-size:14px;margin:0 0 4px;color:#fff;font-weight:600}
+  .ref p{font-size:12.5px;margin:0;color:#98aac2}
+  .ref .id{font-family:var(--mono);font-size:11px;color:var(--blue)}
+  .paper{border:1px solid #22304a;border-radius:14px;padding:20px 22px;background:rgba(14,21,33,.75);margin:20px 0}
+  .paper-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:8px}
+  .paper-head h4{font-family:var(--serif);font-size:21px;margin:0;color:#fff}
+  .paper-head .id{font-family:var(--mono);font-size:12px;color:var(--blue)}
+  .paper p{font-size:14px;color:#b9c8dc;margin:0 0 8px}
+  .paper .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-top:12px}
+  .paper .f{border-top:1px solid #1c2a3e;padding-top:8px}
+  .paper .f b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .paper .f span{font-size:13.5px;color:#c4d2e4}
+  .kicker{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:30px 0 8px;font-weight:700}
+  .end{padding:86px 0 96px;text-align:center;background:radial-gradient(600px 300px at 50% 40%,rgba(88,196,221,.08),transparent 70%)}
+  .end .big{font-family:var(--serif);font-size:clamp(26px,4.4vw,46px);line-height:1.35;letter-spacing:-.02em;max-width:860px;margin:0 auto}
+  footer{border-top:1px solid var(--line);padding:26px 0 50px;color:var(--muted);font-size:12.5px;text-align:center}
+  @media (min-width:861px){.chapter{padding-left:160px}.chapter-no{left:0;font-size:clamp(64px,9vw,110px)}}
+  @media (max-width:860px){
+    .chapter-no{position:static;display:block;margin-bottom:-8px;font-size:64px}
+    .four,.split,.ref-grid,.methods,.paper .fields{grid-template-columns:1fr}
+    .book-grid{grid-template-columns:repeat(8,1fr)}
+    .hero{padding:60px 0 40px}.chapter{padding:48px 0 42px}
+  }
+  @media print{.bg-grid,.bg-glow{display:none}body{background:#fff;color:#111}.chapter p,.lead{color:#222}a{color:#0645ad}}
+</style>
+</head>
+<body>
+<a href="../" style="display:inline-block;padding:12px 24px">← 视频研究主页</a>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="series">A Visual Essay · Video → LLM</div>
+    <h1>视频，如何挤进<span class="c-blue">大模型</span>？</h1>
+    <p class="dek">一个把 4,320,000 个 token 压进笔记本的故事。也是一张关于“什么信息值得留下”的地图。<br>加厚版：逐类拆机制、逐篇看数字、给可执行参数。</p>
+    <div class="meta">
+      <span><b>整理</b> 2026-12-11</span>
+      <span><b>风格</b> 3Blue1Brown 式视觉笔记</span>
+      <span><b>规模</b> 13 章 · 20+ 篇论文</span>
+      <span><b>依据</b> 本地 PDF + arXiv 检索</span>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="toc">
+      <a href="#q">01 问题</a><span>·</span>
+      <a href="#ledger">02 账本</a><span>·</span>
+      <a href="#interfaces">03 接口</a><span>·</span>
+      <a href="#first">04 第一性原理</a><span>·</span>
+      <a href="#basic">05 三种基础压缩</a><span>·</span>
+      <a href="#bottleneck">06 学习式瓶颈</a><span>·</span>
+      <a href="#tf">07 2026 训练无关</a><span>·</span>
+      <a href="#memory">08 记忆 / 流式 / RAG</a><span>·</span>
+      <a href="#trap">09 细粒度陷阱</a><span>·</span>
+      <a href="#micro">10 微表情专章</a><span>·</span>
+      <a href="#bench">11 评测</a><span>·</span>
+      <a href="#choose">12 选型与实施</a><span>·</span>
+      <a href="#library">13 资料库</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 01 -->
+  <section class="chapter" id="q">
+    <div class="chapter-no">01</div>
+    <h2>先问一个很小的问题</h2>
+    <p class="lead">一个人在第 3.2 秒，有没有皱眉？</p>
+    <p>最直接的想法是：把视频一帧一帧喂给模型。视频不就是很多张照片吗？</p>
+    <p>但这里有一个不太起眼、却决定了一切的事实：<span class="hl-y">模型看到的不是照片，而是数字。</span>一张图片先被切成 patch，每个 patch 编码成一个向量；这些向量再被投影成 LLM 能读的 token。</p>
+
+    <div class="pipe">
+      <span class="node">一帧 1280×720</span><span class="arr">→</span>
+      <span class="node">ViT patch 14×14</span><span class="arr">→</span>
+      <span class="node">2×2 merge</span><span class="arr">→</span>
+      <span class="node hot">每个 token 覆盖 28×28 像素</span>
+    </div>
+    <div class="math">46 × 26 ≈ 1,196 token / 帧
+      <small>ceil(1280/28) × ceil(720/28)，Qwen 系常见口径</small>
+    </div>
+
+    <div class="frame-strip" aria-label="视频帧示意">
+      <div class="frame"><span>3.00s</span></div>
+      <div class="frame"><span>3.05s</span></div>
+      <div class="frame"><span>3.10s</span></div>
+      <div class="frame"><span>3.15s</span></div>
+      <div class="frame hot"><span>3.20s</span></div>
+      <div class="frame"><span>3.25s</span></div>
+      <div class="frame"><span>3.30s</span></div>
+      <div class="frame"><span>3.35s</span></div>
+    </div>
+    <p class="caption">一帧 = 一张照片 = 一串 token。问题不在第 3.2 秒，而在“你要为这一秒付多少 token”。</p>
+
+    <div class="note">
+      <b>先记住这句话：</b>视频输入的核心不是“选哪个模型”，而是一个预算问题。后面所有方法，都是在回答“预算花在哪”。
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="chapter" id="ledger">
+    <div class="chapter-no">02</div>
+    <h2>先算一笔账</h2>
+    <p>一小时视频，每秒一张，是 3600 张。720p 每张约 1200 个 token。</p>
+    <div class="math">3600 × 1200 ≈ 4,320,000 token
+      <small>1 小时 · 1fps · 720p · 28px/token</small>
+    </div>
+    <p>一本书大约 10 万 token。也就是说：<span class="hl-o">一小时视频 ≈ 43 本书</span>。而模型的上下文窗口，通常只放得下其中几本。</p>
+
+    <div class="book-grid" aria-hidden="true">
+      <span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span>
+      <span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span>
+      <span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span>
+      <span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book on"></span><span class="book"></span>
+    </div>
+    <p class="caption">43 本“书” = 一小时视频 @ 1fps 720p。模型的上下文窗口，通常只放得下其中几本。</p>
+
+    <h3>不同模型的 tokenizer，账完全不同</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模型 / 接口</th><th>每帧 token</th><th>口径</th><th>1 小时 1fps</th></tr></thead>
+        <tbody>
+          <tr><td><b>Qwen2.5-VL / Qwen3-VL</b></td><td>720p ≈ 1,196；1080p ≈ 2,691</td><td>ViT patch 14 + 2×2 merge → 28px/token</td><td>≈ 430 万（720p）</td></tr>
+          <tr><td><b>InternVL 系</b></td><td>每个 448² tile ≈ 256</td><td>pixel unshuffle 后；720p 通常切多个 tile</td><td>取决于切 tile 数</td></tr>
+          <tr><td><b>LLaVA-OneVision</b></td><td>32 帧全 token ≈ 6,272</td><td>论文实测口径，约 196/帧</td><td>≈ 70 万</td></tr>
+          <tr><td><b>Gemini 1.5</b></td><td>258</td><td>1fps 视频采样</td><td>≈ 93 万</td></tr>
+          <tr><td><b>LLaMA-VID</b></td><td>2</td><td>context token + content token</td><td>≈ 7,200</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>不同采样率，账也完全不同</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时长</th><th>1fps @720p</th><th>4fps @720p</th><th>16fps @720p</th></tr></thead>
+        <tbody>
+          <tr><td>1 分钟</td><td>≈ 7.2 万</td><td>≈ 28.7 万</td><td>≈ 115 万</td></tr>
+          <tr><td>10 分钟</td><td>≈ 72 万</td><td>≈ 287 万</td><td>≈ 1,148 万</td></tr>
+          <tr><td>1 小时</td><td>≈ 430 万</td><td>≈ 1,723 万</td><td>≈ 6,891 万</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">按 1,196 token/帧估算。16fps 全帧不压缩，一小时接近 6,900 万 token——这就是为什么“高帧率”必须和“每帧压缩”一起出现。</p>
+
+    <h3>不只是 token：prefill 和 KV cache 才是账单大头</h3>
+    <p>LLM 的 prefill FLOPs 大致随 token 数线性增长，注意力部分随序列长度平方增长；KV cache 显存也随 token 数线性增长。Time Flies 的实测是：在 A100 上，压缩后 <span class="hl-b">TTFT 最高提升 2.4×</span>，<span class="hl-b">prefill FLOPs 降到 2.5%</span>。</p>
+    <div class="note warn">
+      <b>所以第一个结论不是“模型看不懂视频”，而是：笔记本不够大。</b>压缩不是“少看”，而是把浪费掉的预算，换成在关键处多看几眼。
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="chapter" id="interfaces">
+    <div class="chapter-no">03</div>
+    <h2>五种喂法：视频到底怎么进去</h2>
+    <p>“把视频给模型”不是一种动作，而是五种。选哪种，决定了你控制什么、又失去什么。</p>
+
+    <div class="pipe">
+      <span class="node">视频</span><span class="arr">→</span>
+      <span class="node">采帧 / 切片</span><span class="arr">→</span>
+      <span class="node">视觉编码器</span><span class="arr">→</span>
+      <span class="node hot">connector / 压缩器</span><span class="arr">→</span>
+      <span class="node">LLM 上下文</span>
+    </div>
+    <p class="caption">旁路：音频（ASR / 原生音频 token）、文本时间戳、OCR、镜头表、检索索引。</p>
+
+    <h3>1 · 帧列表：最通用，也最可控</h3>
+    <p>客户端自己解码、抽帧，把每帧作为 <code>image_url</code> 传进去。OpenAI 兼容接口、绝大多数 VLM 都支持。</p>
+    <div class="code"><span class="c"># 伪代码：按 2fps 抽帧，带时间戳</span>
+frames = decode(video)
+step = <span class="n">0.5</span>
+for t in frange(<span class="n">0</span>, duration, step):
+    img = frames.at(t)
+    img = crop_roi(img, <span class="s">"face"</span>)       <span class="c"># 可选</span>
+    img = resize(img, max_side=<span class="n">720</span>)
+    payload.append({
+        <span class="s">"type"</span>: <span class="s">"image_url"</span>,
+        <span class="s">"image_url"</span>: {<span class="s">"url"</span>: to_data_url(img)}
+    })
+    payload.append({<span class="s">"type"</span>: <span class="s">"text"</span>,
+                    <span class="s">"text"</span>: <span class="s">f"[t={t:.2f}s]"</span>})</div>
+    <p><span class="hl-b">你控制：</span>fps、分辨率、ROI、每帧 token。<span class="hl-r">你失去：</span>原生时序建模、音频联合。</p>
+
+    <h3>2 · 视频文件 / URL：接入简单，压缩不透明</h3>
+    <p>Gemini File API、Qwen-VL 的 <code>video_url</code>，服务端按固定 fps 抽帧。你通常只能传 <code>fps</code>、<code>max_frames</code> 之类的粗粒度参数。</p>
+    <p><span class="hl-b">你控制：</span>少。<span class="hl-r">你失去：</span>压缩策略的透明度；不同厂商的计费口径也不一样。</p>
+
+    <h3>3 · 原生流式音视频：为实时场景准备</h3>
+    <p>Gemini Live、Qwen3-Omni、GPT-4o realtime，帧和音频联合建模。适合直播、监控、实时助手；长历史仍要靠记忆机制。</p>
+
+    <h3>4 · Latent / embedding：绕过文本瓶颈</h3>
+    <p>把视频 latent、CLIP/DINO embedding、参考关键帧直接喂给生成模型。适合视频编辑、风格/主体/运镜参考。把参考视频压成几句 caption 再生成，信息损失不可逆。</p>
+
+    <h3>5 · 符号化 / 检索：最省 token</h3>
+    <p>ASR、OCR、镜头表、关键帧 caption、事件表，全部带时间戳；或切 clip 建索引，检索 top-k。caption 会幻觉，适合做骨架，不适合单独承担细粒度判断。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>接口</th><th>控制力</th><th>延迟 / 成本</th><th>最适合</th><th>主要坑</th></tr></thead>
+        <tbody>
+          <tr><td><b>帧列表</b></td><td>最高</td><td>取决于帧数</td><td>细粒度、需要 ROI / 时间戳</td><td>没有原生时序，音频要另做</td></tr>
+          <tr><td><b>视频 URL</b></td><td>低</td><td>厂商定价</td><td>快速接一个视频问答</td><td>压缩不透明，细粒度不可控</td></tr>
+          <tr><td><b>原生流式</b></td><td>中</td><td>低延迟、较高</td><td>直播 / 监控 / 实时助手</td><td>长历史记忆有限</td></tr>
+          <tr><td><b>Latent</b></td><td>取决于生成模型</td><td>看模型</td><td>视频编辑 / 生成参考</td><td>不可解释，难评估</td></tr>
+          <tr><td><b>符号化 / RAG</b></td><td>高（可检索）</td><td>最低</td><td>审核、长视频、成本敏感</td><td>caption 幻觉、丢视觉细节</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="chapter" id="first">
+    <div class="chapter-no">04</div>
+    <h2>第一性原理：压缩到底在压什么</h2>
+    <p>视频里的信息，冗余主要来自三个地方：</p>
+    <div class="methods">
+      <div class="method"><span class="tag blue">时间冗余</span><h4>相邻帧几乎一样</h4><p>人坐着不动，500 帧只有很小的变化。删重复帧、存残差，都是冲它来的。</p></div>
+      <div class="method"><span class="tag yellow">空间冗余</span><h4>一帧里很多 patch 相似</h4><p>背景、纯色墙面、水印。合并相似 patch、降分辨率，都是冲它来的。</p></div>
+      <div class="method"><span class="tag green">任务冗余</span><h4>问题和答案无关的信息</h4><p>问“有没有皱眉”，背景和衣服就不重要。query-aware 压缩就是冲它来的。</p></div>
+    </div>
+
+    <h3>用率失真看压缩</h3>
+    <p>把压缩写成一个优化问题：在 token 预算 <code>B</code> 下，选一个子集 <code>S</code>，让信息损失 <code>D</code> 最小。</p>
+    <div class="math">min<sub>S</sub> D(S) &nbsp;&nbsp; s.t. &nbsp;&nbsp; |S| ≤ B
+      <small>rate = |S|，distortion = 下游任务或特征重建的损失</small>
+    </div>
+    <p>2026 年的 NOVATE 就是显式地把这件事做成闭环：帧级预算根据历史反馈修正，token 选择看失真。SERA 则用“状态重建误差”和“变化重建误差”的较大者作为区域成本。</p>
+
+    <h3>四种“值得”，对应四个抽屉</h3>
+    <div class="four">
+      <div class="q"><div class="idx">01</div><h4>什么时候看</h4><p>时间采样。代表：均匀、镜头切分、LongVU 的 DINOv2 去重、SlowFocus 的 query-aware 采样。</p></div>
+      <div class="q"><div class="idx">02</div><h4>每帧看多细</h4><p>空间压缩。代表：patch merge、pixel unshuffle、FastV、ToMe、SToP。</p></div>
+      <div class="q"><div class="idx">03</div><h4>几帧合成一个印象</h4><p>时序聚合 / 学习式瓶颈。代表：STC、Chat-UniVi、LLaMA-VID、Video-XL。</p></div>
+      <div class="q"><div class="idx">04</div><h4>忘了能不能找回</h4><p>记忆 / 检索。代表：MovieChat、ReMem、REVIVE、Video-RAG、VideoICL。</p></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方法族</th><th>回答的问题</th><th>代表</th><th>典型压缩</th><th>主要风险</th></tr></thead>
+        <tbody>
+          <tr><td><b>时间采样</b></td><td>什么时候看</td><td>均匀 / 关键帧 / LongVU</td><td>任意</td><td>漏短事件、丢过程</td></tr>
+          <tr><td><b>空间压缩</b></td><td>每帧看多细</td><td>InternVL、FastV、ToMe、SToP</td><td>2–8×</td><td>OCR、小目标崩</td></tr>
+          <tr><td><b>时序聚合</b></td><td>怎么合成印象</td><td>VideoLLaMA2、Chat-UniVi、MiniCPM-V 4.5</td><td>10–96×</td><td>动作顺序丢失</td></tr>
+          <tr><td><b>学习式瓶颈</b></td><td>能不能请秘书先看</td><td>Q-Former、LLaMA-VID、Video-XL</td><td>每帧 1–2 token</td><td>需重训、细节弱</td></tr>
+          <tr><td><b>训练无关压缩</b></td><td>现场怎么挑重点</td><td>SERA、TeQCo、NOVATE、PURA、YOYO</td><td>精确可控</td><td>细粒度证据被剪</td></tr>
+          <tr><td><b>记忆 / 流式</b></td><td>边看边忘怎么办</td><td>MovieChat、ReMem、LAMP</td><td>固定内存</td><td>架构复杂</td></tr>
+          <tr><td><b>检索 / RAG</b></td><td>内容太多怎么找</td><td>Video-RAG、DrVideo、VideoICL</td><td>与长度解耦</td><td>召回失败</td></tr>
+          <tr><td><b>符号化</b></td><td>能不能不看图</td><td>ASR + OCR + caption + 镜头表</td><td>极低</td><td>幻觉、丢视觉</td></tr>
+          <tr><td><b>原生多模态</b></td><td>厂商替你决定</td><td>Gemini、Qwen3-VL、Qwen3-Omni</td><td>1fps 级</td><td>不透明、贵</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="chapter" id="basic">
+    <div class="chapter-no">05</div>
+    <h2>三种基础压缩：时间、空间、时序</h2>
+    <p class="lead">这三层最便宜，也最常被组合使用。先把它们拆开看。</p>
+
+    <h3>5.1 时间采样：决定看哪些时刻</h3>
+    <p><b>均匀采样</b>是最简单的：每秒 1 张、0.5 张、4 张。优点是便宜、可复现；缺点是会漏短事件，也会在静止段浪费大量帧。</p>
+    <p><b>镜头切分</b>按场景边界取帧，适合叙事视频、短剧、漫剧。常用做法是 HSV 直方图差、SSIM、或轻量镜头检测模型。</p>
+    <p><b>语义去重</b>用 DINOv2 / CLIP 特征算相邻帧相似度，删掉高相似帧。LongVU 的做法是：用 DINOv2 特征比较帧间相似度，删冗余帧；再用 text-guided cross-modal query 保留与问题相关的帧；最后按时间依赖做跨帧空间 token 压缩。</p>
+    <div class="note">
+      <b>LongVU 的数字很能说明问题：</b>常见的多模态训练上下文是 8k，按 64 token/帧算，只能放 125 帧（约 2 分钟视频）；而一小时视频可能要 20 万 token 以上。LongVU 通过时空自适应压缩，把每帧平均压到 <b>2 token</b>，才把一小时视频塞进 8k 上下文。
+    </div>
+    <p><b>查询相关采样</b>先看问题，再决定看哪段。SlowFocus 就是先定位 query 相关时间段，再在该段密集采样；TeQCo 则把“时间配额”做成显式约束。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>采样法</th><th>怎么做</th><th>适合</th><th>风险</th></tr></thead>
+        <tbody>
+          <tr><td>均匀</td><td>固定间隔抽帧</td><td>通用、快速基线</td><td>漏短事件、静止段浪费</td></tr>
+          <tr><td>镜头切分</td><td>场景边界取关键帧</td><td>叙事、短剧、漫剧</td><td>长镜头内部变化被忽略</td></tr>
+          <tr><td>语义去重</td><td>DINOv2/CLIP 相似度删重复</td><td>监控、讲座、长视频</td><td>相似但关键的变化可能被删</td></tr>
+          <tr><td>查询相关</td><td>先看问题再选段</td><td>问答、定位、审核</td><td>依赖 query 质量；多轮成本高</td></tr>
+          <tr><td>自适应</td><td>运动/显著性/信息密度</td><td>体育、操作、动作</td><td>阈值难调，容易过拟合场景</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.2 空间压缩：决定每帧看多细</h3>
+    <p>最基础的是降分辨率、patch merge、pixel unshuffle。token 数近似为：</p>
+    <div class="math">N<sub>frame</sub> ≈ ceil(H / s) × ceil(W / s)
+      <small>s = ViT patch × merge 倍数；Qwen 系 s = 14 × 2 = 28</small>
+    </div>
+    <p>更激进的是“剪枝”和“合并”：</p>
+    <div class="methods">
+      <div class="method"><span class="tag blue">FastV</span><h4>按注意力剪枝</h4><p>在 LLM 浅层（如第 2 层）根据文本对视觉 token 的注意力，丢掉低分 token。便宜，但可能剪掉细粒度证据。</p></div>
+      <div class="method"><span class="tag yellow">ToMe</span><h4>相似 token 合并</h4><p>用二分匹配把相似 token 合并，减少序列长度。对背景冗余有效，对细小差异危险。</p></div>
+      <div class="method"><span class="tag red">SToP</span><h4>先压 sink token</h4><p>识别“爱抢注意力但没信息”的 sink token，降低其保留优先级；分空间 STSP 和时间 STTP 两个模块。</p></div>
+    </div>
+    <p><b>SToP 的发现值得单独说：</b>在 LLaVA-OneVision-7B 上，32 帧全 token 约 <b>6,270</b> 个；现有 training-free 剪枝在多选题上还算稳，但在需要精确视觉定位的幻觉评估上会急剧坍塌。原因是 sink token 活下来后扭曲了视觉证据。</p>
+
+    <h3>5.3 时序聚合：决定跨帧怎么合并</h3>
+    <p>时序聚合不是“少看几帧”，而是“把多帧压成一个或少量 token”。常见做法：</p>
+    <ul>
+      <li><b>帧组卷积</b>：VideoLLaMA2 的 STC connector，把 2D 空间特征扩展成时空卷积。</li>
+      <li><b>跨帧 token 合并</b>：Chat-UniVi 的动态视觉 token，把相似帧 token 合并成统一表示。</li>
+      <li><b>3D resampler</b>：MiniCPM-V 4.5 把多帧联合压成固定数量 token，官方口径支持 10fps、高压缩比。</li>
+      <li><b>3D VAE / codec-native</b>：CoVisco 在编码阶段就用 codec-native 输入 + segmented attention，每个时间段带可学习 abstract token，避免“先密集编码再剪”的表示错配。</li>
+    </ul>
+    <div class="note warn">
+      <b>风险：</b>时序聚合最容易破坏“顺序”和“因果关系”。而这两样恰恰是视频相对图片的价值。压过头，模型可能答对“有什么”，但答错“先发生了什么”。
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="chapter" id="bottleneck">
+    <div class="chapter-no">06</div>
+    <h2>学习式瓶颈：请一个秘书先看</h2>
+    <p class="lead">这一类方法不靠“删”，而靠“学一个固定的压缩表示”。代价是要训练，收益是预算可控、压缩率高。</p>
+
+    <div class="paper">
+      <div class="paper-head"><h4>Q-Former / Perceiver Resampler</h4><span class="id">BLIP-2 · Flamingo 系</span></div>
+      <p>用固定数量的 query 去“读”视觉特征，输出固定长度的 token。Q-Former 常见 32 个 query；Perceiver Resampler 用一个 latent array 反复 cross-attend。</p>
+      <div class="fields">
+        <div class="f"><b>压缩方式</b><span>固定 query 数，把任意长度视觉输入压成固定预算</span></div>
+        <div class="f"><b>代价</b><span>需要训练 connector；换压缩器通常要重训 projector</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>LLaMA-VID</h4><span class="id">2311.17043</span></div>
+      <p>每帧只留两个 token：<b>context token</b> 根据用户指令编码整体上下文，<b>content token</b> 用平均池化捕捉帧内视觉线索。论文里 content token 的长度可按算力扩展，视频场景常见 1 token/帧，图像场景可到 256 token/帧。</p>
+      <div class="fields">
+        <div class="f"><b>数字</b><span>2 token/帧；支持 10K 帧；实验在 224×224、1 FPS；8×A100 训练约 2 天</span></div>
+        <div class="f"><b>适合 / 局限</b><span>小时级粗理解很省；细粒度动作、OCR 会明显吃亏</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>Video-XL</h4><span class="id">2409.14485</span></div>
+      <p>引入 <b>Visual Summarization Token（VST）</b>：每个视频区间配一个特殊 token，把该区间的视觉信息摘要进它的 KV。训练用课程学习（先小压缩、后大压缩）+ 复合数据（单图、多图、合成数据）。</p>
+      <div class="fields">
+        <div class="f"><b>数字</b><span>16× 压缩；单卡 A100 处理上千帧；动态压缩按区间信息密度调整粒度</span></div>
+        <div class="f"><b>适合 / 局限</b><span>小时级视频、长片审核；需要训练，细粒度证据仍可能丢</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>Video-XL-Pro</h4><span class="id">2503.18478</span></div>
+      <p>用 <b>ReCoT（Reconstructive Compression of Tokens）</b>：Dynamic Token Synthesizer 从静态图 token 生成伪视频 token，做 masked video modeling；Semantic-Guided Masking 自适应遮掉冗余 token；再加 query-aware selector 定位问题相关 token。</p>
+      <div class="fields">
+        <div class="f"><b>数字</b><span>3B 参数；单卡 A100 处理 8K 帧；在多个长视频基准上超过部分 7B 模型</span></div>
+        <div class="f"><b>适合 / 局限</b><span>极长视频；仍是学习式方案，部署要带专用压缩器</span></div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方法</th><th>压缩机制</th><th>预算</th><th>训练成本</th><th>细节保留</th></tr></thead>
+        <tbody>
+          <tr><td>Q-Former</td><td>固定 query 读特征</td><td>固定（如 32 token）</td><td>中</td><td>中</td></tr>
+          <tr><td>LLaMA-VID</td><td>context + content 双 token</td><td>2 token/帧</td><td>中</td><td>低</td></tr>
+          <tr><td>Video-XL</td><td>区间 VST / KV 摘要</td><td>16×</td><td>高</td><td>中</td></tr>
+          <tr><td>Video-XL-Pro</td><td>ReCoT 重建式压缩</td><td>8K 帧/A100</td><td>高</td><td>中高</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="chapter" id="tf">
+    <div class="chapter-no">07</div>
+    <h2>2026：训练无关压缩的八种打法</h2>
+    <p class="lead">今年的主线是 training-free：不训练、不改模型，只在推理时决定“留哪些 token”。共同目标从“挑重要 token”变成“在精确预算下，同时管住时间覆盖、查询相关性和可回看性”。</p>
+
+    <div class="paper">
+      <div class="paper-head"><h4>TeQCo</h4><span class="id">2610.32991</span></div>
+      <p><b>发现的问题：</b>顺序压缩会“打架”。第一阶段按内容给每帧分配容量，第二阶段按全局相关性排序，可能把整段时间位置删掉，第一阶段的时间分配被覆盖。</p>
+      <p><b>机制：</b>第一阶段用归一化帧表示的一阶变化分配候选容量，把每帧内所有 token 聚成紧凑候选集；第二阶段用 prior-corrected task attention 打分，但必须在第一阶段继承下来的<b>整数帧配额</b>内选。这样既保证精确 token 预算，又保证每帧覆盖下限。</p>
+      <div class="fields">
+        <div class="f"><b>数字</b><span>Qwen3-VL-8B、Video-MME 2,700 题：68.52% 准确率，510ms TTFT，TTFT 降 32.9%，准确率只降 1.00pp</span></div>
+        <div class="f"><b>适合 / 局限</b><span>需要精确预算、不能接受某几帧被整段删掉；仍依赖 query attention 质量</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>SERA</h4><span class="id">2612.01812</span></div>
+      <p><b>机制：</b>State–Event Representation and Allocation。对每个候选区域，选一个代表 token，使“状态重建误差”和“变化加权的事件重建误差”中的较大者最小；这些区域成本再指导空间划分和帧级 token 分配。</p>
+      <div class="fields">
+        <div class="f"><b>数字</b><span>11 个基准，覆盖通用、时序、长视频理解</span></div>
+        <div class="f"><b>适合 / 局限</b><span>既要场景状态又要时间变化；实现比单一相似度复杂</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>NOVATE</h4><span class="id">2612.01353</span></div>
+      <p><b>机制：</b>把压缩看成率失真优化。Closed-loop Frame-level Budget Allocation（CFBA）先用时间变化初始化每帧预算，再用保留历史的反馈修正；Distortion-guided Token Selection（DTS）按失真选 token。</p>
+      <div class="fields">
+        <div class="f"><b>适合</b><span>固定 token 预算下，希望显式控制信息损失</span></div>
+        <div class="f"><b>局限</b><span>需要定义失真度量；不同任务要重新校准</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>PURA</h4><span class="id">2611.34521</span></div>
+      <p><b>机制：</b>统一时空冗余评估。对每个 token，分别构造空间和时间参考候选，选表示误差更低的那个；把误差和 token 重要性结合成“移除成本”。避免预设空间/时间的固定分配比例。</p>
+      <div class="fields">
+        <div class="f"><b>适合</b><span>时空冗余比例随视频变化的场景</span></div>
+        <div class="f"><b>局限</b><span>两套参考候选带来额外计算</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>YOYO</h4><span class="id">2612.10203</span></div>
+      <p><b>机制：</b>先折后展。RedundancY-aware fOlding 跨帧压缩 token，但保留它们与原特征的对应关系；在中间解码层，querY-guided unfOlding 用问题条件注意力把特征找回来；恢复的 token 替换低注意力的视觉 token，不增加活跃 token 数。</p>
+      <div class="fields">
+        <div class="f"><b>解决</b><span>“压早了，后面需要证据却找不回来”</span></div>
+        <div class="f"><b>局限</b><span>需要在解码层插入 unfold 逻辑，工程改动比纯前端剪枝大</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>Time Flies</h4><span class="id">2612.12221</span></div>
+      <p><b>发现：</b>10–30% 保留率时，training-free 方法几乎无损；但压到 <b>1.5–5%</b>，细粒度时序理解会不成比例地恶化。原因是：跨帧合并会抹掉每帧的“偏差”，而时间信息恰恰藏在偏差里。</p>
+      <p><b>机制：</b>把压缩重写成自监督潜空间重建。一个 39M 参数的轻量压缩器，6 张单卡 GPU 小时训练，学习重建完整视觉特征；潜空间再分解成 time-invariant（TIV）和 per-frame time-variant（TV）token。</p>
+      <div class="fields">
+        <div class="f"><b>数字</b><span>32 帧在 LLaVA-OneVision 上已超 6,000 token；1.5–5% 保留率下，时序基准比第二名高 9.2 分，保留 96%+ 全模型时序准确率；TTFT 最高 2.4×，prefill FLOPs 2.5%</span></div>
+        <div class="f"><b>适合 / 局限</b><span>极限压缩 + 时序任务；需要训练一个小压缩器，不是纯 zero-shot</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>VidToC</h4><span class="id">2611.25574</span></div>
+      <p><b>机制：</b>不是新压缩算法，而是受控评测框架。统一训练设置、任务和 token 预算（如 32 帧、1/16 保留率），比较 training-free 与 fine-tuned、不同 backbone（含 hybrid Mamba-Transformer）和不同时间编码。</p>
+      <div class="fields">
+        <div class="f"><b>结论</b><span>压缩行为强依赖任务和 backbone；换模型 / 换任务都要重新验收，不能假设可移植</span></div>
+        <div class="f"><b>价值</b><span>做方案选型前，先看它在你同类任务上的受控结果</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>CoVisco</h4><span class="id">2609.39924</span></div>
+      <p><b>机制：</b>codec-native 视觉编码器。支持 codec 输入 + segmented attention，长视觉输入一次前向完成，不做全帧 patch-to-patch 交互；每个时间段带可学习 abstract token 学段级表示，细粒度 patch token 仍保留可查。</p>
+      <div class="fields">
+        <div class="f"><b>解决</b><span>“先密集编码再压缩”造成的训练/部署表示错配</span></div>
+        <div class="f"><b>局限</b><span>要改视觉编码器，属于模型侧方案</span></div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方法</th><th>核心思想</th><th>一句话记忆</th><th>最值得看的数字</th></tr></thead>
+        <tbody>
+          <tr><td><b>TeQCo</b></td><td>时间配额一致性</td><td>先分帧配额，再在配额内选 token</td><td>510ms TTFT，68.52%</td></tr>
+          <tr><td><b>SERA</b></td><td>状态 + 事件重建</td><td>代表 token 要同时保住状态和变化</td><td>11 个基准</td></tr>
+          <tr><td><b>NOVATE</b></td><td>率失真闭环</td><td>压缩 = 有损编码</td><td>固定预算最小失真</td></tr>
+          <tr><td><b>PURA</b></td><td>统一时空冗余</td><td>空间和时间一起算移除成本</td><td>不预设分配比例</td></tr>
+          <tr><td><b>YOYO</b></td><td>先折后展</td><td>压完还能把证据找回来</td><td>不增加活跃 token</td></tr>
+          <tr><td><b>Time Flies</b></td><td>潜空间重建</td><td>极限压缩先坏时序</td><td>1.5–5% 保留，+9.2 分</td></tr>
+          <tr><td><b>VidToC</b></td><td>受控评测</td><td>压缩率不可移植</td><td>1/16 保留率</td></tr>
+          <tr><td><b>CoVisco</b></td><td>codec-native</td><td>在编码阶段就压</td><td>一次前向</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section class="chapter" id="memory">
+    <div class="chapter-no">08</div>
+    <h2>记忆、流式与检索：忘了怎么找回</h2>
+    <p class="lead">如果视频是直播、监控、或者几小时的长片，问题就不只是“怎么压”，而是“什么时候忘、什么时候回看”。</p>
+
+    <h3>8.1 记忆机制</h3>
+    <div class="paper">
+      <div class="paper-head"><h4>MovieChat</h4><span class="id">2307.16449</span></div>
+      <p>借用 Atkinson–Shiffrin 记忆模型：把 Transformer token 当作记忆载体，短时记忆保留近期帧，长时记忆做巩固与稀疏化。论文同时发布 MovieChat-1K（1K 长视频、14K 人工标注）。</p>
+      <div class="fields">
+        <div class="f"><b>核心</b><span>密集 token → 稀疏记忆</span></div>
+        <div class="f"><b>适合</b><span>长视频问答、电影理解</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>ReMem</h4><span class="id">2610.05940</span></div>
+      <p>training-free 的流式适配。指出多数现有方法随着输入变长会逐渐丢失长上下文；ReMem 用 Streaming Context Memory 等组件维持长上下文保留能力，支持任意长度流式视频。</p>
+      <div class="fields">
+        <div class="f"><b>关键词</b><span>Streaming Context Memory</span></div>
+        <div class="f"><b>适合</b><span>在线视频、持续监控</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>REVIVE</h4><span class="id">2612.12422</span></div>
+      <p>提出“过早记忆承诺”（PMC）：早期把事件边界压死，后面新证据来了改不回来。REVIVE 把历史表示成<b>版本化、可修订的事件信念状态</b>：Provisional Event Ledger 保留近期证据，Versioned Event Subspace Memory 把老证据压进事件局部子空间。</p>
+      <div class="fields">
+        <div class="f"><b>关键词</b><span>可修订、事件信念状态、PMC</span></div>
+        <div class="f"><b>适合</b><span>事件边界模糊、需要回看修正的流式场景</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>LAMP</h4><span class="id">2612.12010</span></div>
+      <p>read-while-write KV cache。三个目标：自适应合并（显著性 + 多样性 + 内存占用）、KV cache 复用（查询直接读缓存，不重编码历史）、新内容立即可读。难点是更新缓存会让后续依赖它的缓存失效。</p>
+      <div class="fields">
+        <div class="f"><b>关键词</b><span>KV 复用、立即可读、固定预算</span></div>
+        <div class="f"><b>适合</b><span>低延迟在线视频</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>ReMind</h4><span class="id">2612.07124</span></div>
+      <p>选择性记忆访问：先判断“最近帧够不够”，够就直接答；不够再从多模态情景记忆里召回候选、选 query 相关历史帧。避免无关历史干扰实时感知。</p>
+      <div class="fields">
+        <div class="f"><b>关键词</b><span>先判断要不要历史，再决定用哪段</span></div>
+        <div class="f"><b>适合</b><span>实时问答 + 偶尔需要回忆过去</span></div>
+      </div>
+    </div>
+
+    <h3>8.2 检索 / RAG</h3>
+    <div class="paper">
+      <div class="paper-head"><h4>Lembas</h4><span class="id">2611.32938</span></div>
+      <p>把视频 RAG 写成“帧 + 字幕上的 token 分配”问题：每个 token 的边际价值递减，相似证据拿到更多 token 后价值还会进一步下降；用迭代水位算法在共享预算下求解。多轮对话复用已处理 token，用 VLM 注意力细化相关性。</p>
+      <div class="fields">
+        <div class="f"><b>关键洞察</b><span>不是“选哪些帧”，而是“每个额外 token 值多少”</span></div>
+        <div class="f"><b>适合</b><span>长视频多轮问答、字幕/画面混合证据</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>VideoICL</h4><span class="id">2412.02186</span></div>
+      <p>不压缩视频本身，而是压缩示例数量。文本用 SentenceBERT、视频用 InternVideo2 编码，分别算余弦相似度再加权排序；每轮只用 2 个示例，最多 4 轮；用生成答案中最低的 token 概率作为置信度，不够就换一批示例。</p>
+      <div class="fields">
+        <div class="f"><b>论文里的账</b><span>32 帧视频约 5.5K token，当时视频模型上下文 32K，示例放不下</span></div>
+        <div class="f"><b>适合</b><span>专业领域少样本、示例贵、需要可解释的检索</span></div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方案</th><th>记忆类型</th><th>预算</th><th>强项</th><th>弱项</th></tr></thead>
+        <tbody>
+          <tr><td>MovieChat</td><td>短时 + 长时稀疏记忆</td><td>固定内存</td><td>长视频问答</td><td>细粒度时序弱</td></tr>
+          <tr><td>ReMem</td><td>流式上下文记忆</td><td>固定 / 可配</td><td>任意长度流式</td><td>依赖压缩策略</td></tr>
+          <tr><td>REVIVE</td><td>版本化事件记忆</td><td>固定</td><td>可修订、抗 PMC</td><td>实现复杂</td></tr>
+          <tr><td>LAMP</td><td>KV cache</td><td>固定</td><td>低延迟、可复用</td><td>缓存一致性难</td></tr>
+          <tr><td>ReMind</td><td>选择性情景记忆</td><td>固定</td><td>实时 + 偶尔回忆</td><td>判断“要不要历史”会出错</td></tr>
+          <tr><td>Lembas</td><td>检索 + token 分配</td><td>共享预算</td><td>长视频多轮</td><td>需要字幕 / 索引</td></tr>
+          <tr><td>VideoICL</td><td>示例检索</td><td>每轮 2 个示例</td><td>少样本专业领域</td><td>依赖检索质量</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section class="chapter" id="trap">
+    <div class="chapter-no">09</div>
+    <h2>细粒度陷阱：平均很好，具体很坏</h2>
+    <p class="lead">这是整份调研里最重要的一章。很多压缩论文的“好”，是在选择题上测出来的；你的任务可能正好是它坏掉的那一端。</p>
+
+    <h3>9.1 选择题 vs 找细节</h3>
+    <div class="split">
+      <div class="box">
+        <h4>选择题（MCQA）</h4>
+        <p>“这段视频大概讲了什么？”<br>粗看几帧就能对。删掉 90% 的 token，可能还答得出来。</p>
+      </div>
+      <div class="box" style="border-color:rgba(252,98,85,.35)">
+        <h4>找细节（fine-grained）</h4>
+        <p>“他第几秒眨了眼？嘴角动了多少？”<br>删掉的那 10%，往往正好是答案。</p>
+      </div>
+    </div>
+    <p><b>SToP（2604.20937）</b>做了系统对比：在 LLaVA-OneVision-7B 上，用 32 帧、约 6,270 个全 token 作为基线，逐步降低保留率。空间/时间剪枝在 MCQA 上还算稳，但在需要精确视觉定位的幻觉评估上，性能会急剧坍塌。</p>
+
+    <h3>9.2 sink token：爱举手但不会答题</h3>
+    <p>一小部分视觉 token 会吸走大量注意力，但语义信息很少。它们叫 <b>sink token</b>。如果剪枝只看注意力分数，这些 token 会活下来，真正有证据的 token 被挤掉。</p>
+    <div class="note">
+      <b>比喻：</b>班里有几个同学特别爱举手，但其实不会答题。老师按“谁举手多”挑人，结果总是他们被选中，真正会答的人反而没机会。SToP 的做法是给每个 token 算一个“sink 倾向分”，在空间和时间剪枝时主动压低它们。
+    </div>
+
+    <h3>9.3 时间信息最先坏</h3>
+    <p><b>Time Flies（2612.12221）</b>发现：保留率 10–30% 时，training-free 方法几乎无损；压到 1.5–5%，外观类问题还能撑，但“顺序”“属性变化”这类需要关联帧的问题会断崖式下跌。</p>
+    <div class="math">保留率 1.5%–5% → 时序准确率不成比例下降
+      <small>原因：跨帧合并抹掉了每帧的“偏差”，而时间信息藏在偏差里</small>
+    </div>
+    <p>它的解法是把压缩改成潜空间重建，并显式分出 time-invariant（TIV）和 per-frame time-variant（TV）token。这给我们的启示很直接：<span class="hl-y">不要把所有帧压成一个共同表示；要保留“每帧相对别人变了多少”。</span></p>
+
+    <h3>9.4 压缩税矩阵</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>任务类型</th><th>时间采样</th><th>空间压缩</th><th>时序聚合</th><th>训练无关剪枝</th></tr></thead>
+        <tbody>
+          <tr><td>“大概讲了什么”</td><td>低</td><td>低</td><td>低</td><td>低</td></tr>
+          <tr><td>事件定位 / 第几秒</td><td>高（漏事件）</td><td>中</td><td>高（顺序乱）</td><td>中高</td></tr>
+          <tr><td>细粒度动作 / 微表情</td><td>高</td><td>高（小目标）</td><td>高（动序）</td><td>高（证据被剪）</td></tr>
+          <tr><td>OCR / 小字</td><td>中</td><td>极高</td><td>中</td><td>高</td></tr>
+          <tr><td>计数 / 属性变化</td><td>中高</td><td>中</td><td>高</td><td>高</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">“高”= 该压缩方式在该任务上代价大。表是经验判断，不是论文实测数字；用来提醒自己按任务验收。</p>
+
+    <div class="note red">
+      <b>一句话：</b>压缩率不是可移植的。VidToC 已经证明，同一个压缩算法在不同任务、不同 backbone 上表现差异很大；换模型、换任务都要重新验收。
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="chapter" id="micro">
+    <div class="chapter-no">10</div>
+    <h2>微表情专章：0.2 秒的动作，怎么喂</h2>
+    <p class="lead">微表情是低强度、短时、局部的面部动作。它和“长视频问答”几乎是两个问题：前者怕丢细节，后者怕放不下。</p>
+
+    <h3>10.1 为什么微表情特别难</h3>
+    <div class="methods">
+      <div class="method"><span class="tag red">短</span><h4>0.2–0.5 秒</h4><p>1fps 可能只抓到 0 或 1 帧；要看清起止，需要 16–25fps 的局部采样。</p></div>
+      <div class="method"><span class="tag yellow">弱</span><h4>低强度</h4><p>单帧差异很小，压缩很容易把“变化”当噪声删掉。</p></div>
+      <div class="method"><span class="tag blue">局部</span><h4>只看脸</h4><p>整帧里大部分是背景。人脸 ROI 能把有效分辨率提高几倍。</p></div>
+    </div>
+
+    <h3>10.2 四篇直接相关的工作</h3>
+    <div class="paper">
+      <div class="paper-head"><h4>MELLM</h4><span class="id">2505.07007</span></div>
+      <p>用光流显式建模细微面部运动。MEFlowNet 是迭代、warping-based 的光流估计器；作者构建 MEFlowDataset（54,611 个 onset–apex 图像对）和 MEU-Instruct 指令数据，把光流信号编码成结构化 motion prompt 再交给 LLM。</p>
+      <div class="fields">
+        <div class="f"><b>可借鉴</b><span>光流比 RGB 更直接表达“动了多少”；把光流变成文本/数值侧信道</span></div>
+        <div class="f"><b>注意</b><span>需要 onset/apex 对齐；端到端训练成本高</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>DEFT-LLM</h4><span class="id">2511.10948</span></div>
+      <p>多专家解耦：把静态外观和动态运动分开编码，避免模型只学“长什么样”而忽略“怎么动”。Uni-MER 数据集用光流和 Action Unit（AU）标签双约束，保证时空一致性和局部运动对应。</p>
+      <div class="fields">
+        <div class="f"><b>可借鉴</b><span>外观与运动分开喂；AU 标签可以做辅助监督或侧信道</span></div>
+        <div class="f"><b>注意</b><span>需要 AU 标注或可靠 AU 检测器</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>F-16</h4><span class="id">2503.13956</span></div>
+      <p>第一个 16fps 视频 LLM。用 3 层 MLP 做 visual-text aligner，在每个 1 秒 clip 内压缩帧内/帧间冗余；支持 variable-frame-rate decoding，训练在 16fps，也能低帧率推理。论文里每个视频处理 1,760 个视觉帧。</p>
+      <div class="fields">
+        <div class="f"><b>可借鉴</b><span>高帧率 + 每秒 clip 内压缩；不是全片均匀高帧率</span></div>
+        <div class="f"><b>注意</b><span>需要专门训练 aligner；对微表情的 AU 细节仍需验证</span></div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="paper-head"><h4>SlowFocus</h4><span class="id">2602.03589</span></div>
+      <p>先根据问题定位相关时间段，再在该段密集采样（SlowFocus），同时保持每帧的 token 质量；配套 temporal encoder、multi-frequency mixing attention 和训练/推理策略。作者提出 FineAction-CGR 基准，报告时序定位 mIoU 66.68、推理准确率 53.10%。</p>
+      <div class="fields">
+        <div class="f"><b>可借鉴</b><span>“全局低帧率 + 局部高帧率”的两段式</span></div>
+        <div class="f"><b>注意</b><span>依赖 query 定位；定位错了后面全错</span></div>
+      </div>
+    </div>
+
+    <h3>10.3 一套可执行的输入方案</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>阶段</th><th>参数</th><th>目的</th><th>预算</th></tr></thead>
+        <tbody>
+          <tr><td><b>0 · 预处理</b></td><td>镜头切分、人脸检测、关键点、ASR</td><td>建立时间轴和 ROI</td><td>几乎不占视觉 token</td></tr>
+          <tr><td><b>1 · 粗筛</b></td><td>1–2fps，整帧或低分辨率 ROI</td><td>找候选段</td><td>1 小时 ≈ 7–14 万 token</td></tr>
+          <tr><td><b>2 · 细看</b></td><td>候选段 16–25fps，人脸 ROI 高分辨率</td><td>看清起止和幅度</td><td>每段 8–16 帧，按段计费</td></tr>
+          <tr><td><b>3 · 侧信道</b></td><td>光流幅度/方向、AU 强度、关键点、帧号</td><td>补充“动了多少”</td><td>文本/数值，token 很少</td></tr>
+          <tr><td><b>4 · 融合</b></td><td>先规则/小模型，再 LLM 复核</td><td>降低幻觉</td><td>按需</td></tr>
+          <tr><td><b>5 · 验收</b></td><td>时序 IoU、帧级 F1、起止误差</td><td>防止“证据被剪掉”</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code"><span class="c"># 两段式微表情输入（伪代码）</span>
+<span class="k">def</span> build_input(video, question):
+    shots = detect_shots(video)
+    faces = detect_faces(video)
+    coarse = sample(video, fps=<span class="n">1</span>, roi=faces, max_side=<span class="n">480</span>)
+    cand = localize(coarse, question)          <span class="c"># 返回候选时间段</span>
+
+    frames, meta = [], []
+    <span class="k">for</span> seg <span class="k">in</span> cand:
+        fine = sample(seg, fps=<span class="n">20</span>, roi=faces[seg], max_side=<span class="n">720</span>)
+        frames += pick(fine, n=<span class="n">8</span>, strategy=<span class="s">"onset-aware"</span>)
+        meta += [flow_stats(f), au_intensity(f), keypoints(f) <span class="k">for</span> f <span class="k">in</span> fine]
+
+    <span class="k">return</span> frames, meta, shots, [s.start <span class="k">for</span> s <span class="k">in</span> shots]</div>
+
+    <h3>10.4 评测：不要只看标签准确率</h3>
+    <div class="methods">
+      <div class="method"><span class="tag blue">时序</span><h4>起止误差</h4><p>预测的 onset/apex 与真值的秒级差。微表情最怕“标签对了，时间错了”。</p></div>
+      <div class="method"><span class="tag yellow">帧级</span><h4>Frame F1</h4><p>逐帧判断有/无，能暴露“只抓到峰值、丢了起止”。</p></div>
+      <div class="method"><span class="tag green">区间</span><h4>时序 IoU</h4><p>预测区间和真值区间的重叠度，比单点准确率更稳。</p></div>
+      <div class="method"><span class="tag purple">成本</span><h4>token / 延迟</h4><p>每段视频的 token 数、TTFT、调用次数。压缩方案必须同时报这三个。</p></div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="chapter" id="bench">
+    <div class="chapter-no">11</div>
+    <h2>评测基准：每个基准在考什么</h2>
+    <p class="lead">压缩论文最容易被误读的地方，是“平均分”。同一个压缩率，在不同任务上的代价完全不同。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>基准</th><th>考什么</th><th>典型设置</th><th>为什么值得看</th><th>arXiv</th></tr></thead>
+        <tbody>
+          <tr><td><b>Video-MME</b></td><td>综合视频理解，短/中/长视频</td><td>多选 QA，覆盖多种时长</td><td>最常用的横向对比；偏选择题，粗粒度线索可能足够</td><td><a href="https://arxiv.org/abs/2405.21075">2405.21075</a></td></tr>
+          <tr><td><b>Video-MME-v2</b></td><td>下一代综合视频理解</td><td>针对榜单饱和与真实能力差距重新设计</td><td>看“榜单分数”和“真实能力”的差距</td><td><a href="https://arxiv.org/abs/2604.05015">2604.05015</a></td></tr>
+          <tr><td><b>LongVideoBench</b></td><td>长上下文交错视频-语言理解</td><td>长视频 + 交错文本</td><td>测“长视频里找证据”，比平均分更接近真实使用</td><td><a href="https://arxiv.org/abs/2407.15754">2407.15754</a></td></tr>
+          <tr><td><b>MLVU</b></td><td>多任务长视频理解</td><td>多种长视频任务</td><td>任务多样，能看出压缩在不同任务上的差异</td><td><a href="https://arxiv.org/abs/2406.04264">2406.04264</a></td></tr>
+          <tr><td><b>LVBench</b></td><td>极长视频理解</td><td>小时级视频</td><td>专门压测“超长视频”</td><td><a href="https://arxiv.org/abs/2406.08035">2406.08035</a></td></tr>
+          <tr><td><b>JumpScore</b></td><td>高频视频的细粒度时序定位</td><td>细粒度定位</td><td>比选择题更接近“第几秒发生了什么”</td><td>见 LLaVA-OV-2</td></tr>
+          <tr><td><b>FineAction-CGR</b></td><td>细粒度时序理解</td><td>SlowFocus 提出</td><td>直接测“局部密集采样”是否有效</td><td><a href="https://arxiv.org/abs/2602.03589">2602.03589</a></td></tr>
+          <tr><td><b>MEGC2026 VQA</b></td><td>微表情视觉问答</td><td>微表情 Grand Challenge</td><td>微表情领域少有的公开细粒度评测</td><td><a href="https://arxiv.org/abs/2603.08927">2603.08927</a></td></tr>
+          <tr><td><b>MMLongBench</b></td><td>长上下文 VLM 综合基准</td><td>含视频子任务</td><td>本机已有 PDF，可做补充</td><td><a href="https://arxiv.org/abs/2505.10610">2505.10610</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>再加三项工程指标：</b>token 数、TTFT、显存 / 单卡可处理帧数。论文里的 16×、96× 是平均指标；你的任务可能正好落在“被平均掉”的那一端。
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="chapter" id="choose">
+    <div class="chapter-no">12</div>
+    <h2>选型与实施：一张决策表</h2>
+    <p class="lead">先问任务要什么，再选接口和压缩层。不要反过来先选模型。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>你的问题</th><th>推荐喂法</th><th>压缩策略</th><th>不要怎么做</th></tr></thead>
+        <tbody>
+          <tr><td>“大概讲了什么”</td><td>均匀 1fps + 中等分辨率；或直接用 Qwen3-VL / Gemini 视频接口</td><td>时间采样 + 中等空间压缩</td><td>不必上高帧率，也不必逐帧 ROI</td></tr>
+          <tr><td>“第几秒发生了什么”</td><td>显式时间戳 + 关键段局部高帧率 + 检索/回看</td><td>两段式 + query-aware</td><td>不要只给无时间信息的帧</td></tr>
+          <tr><td>“极短极小的动作”<br><span class="caption">微表情 / 手部操作 / AU</span></td><td>ROI + 16–25fps + 光流/AU/关键点侧信道 + 两阶段</td><td>事件段少压，背景段多压</td><td>不要全片 1fps，也不要在事件段激进剪枝</td></tr>
+          <tr><td>“视频编辑 / 生成参考”</td><td>双轨：全局低帧率 + 关键段高分辨率；参考帧/latent 直接给生成模型</td><td>不要经过 LLM 文本瓶颈</td><td>不要把参考视频压成几句 caption</td></tr>
+          <tr><td>“边看边答”<br><span class="caption">直播 / 监控</span></td><td>记忆机制 + 可回看索引；事件触发提帧率</td><td>流式记忆 + 可修订压缩</td><td>不要一次性不可逆压缩</td></tr>
+          <tr><td>“成本极度敏感”</td><td>ASR + OCR + caption + 镜头表，视觉 token 只做补充</td><td>符号化优先</td><td>不要用视觉 token 硬扛文本就能解决的信息</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>12.1 实施清单</h3>
+    <div class="code"><span class="c"># 上线前逐项确认</span>
+<span class="n">1</span>. 每帧 token 数算清楚：分辨率、patch、merge、是否 pooling
+<span class="n">2</span>. 总 token = fps × 时长 × 每帧 token；先算最坏情况
+<span class="n">3</span>. 时间戳显式：绝对时间、帧号、可变 fps
+<span class="n">4</span>. 分辨率和帧率分开决策：文字/小目标要分辨率，动作/因果要帧率
+<span class="n">5</span>. 预算非均匀：关键段高密度，背景段低密度
+<span class="n">6</span>. 先去冗余：静止镜头、黑场、重复帧、水印
+<span class="n">7</span>. 音频别浪费：ASR 很便宜，信息密度高
+<span class="n">8</span>. 压缩税按任务验收：细粒度动作、计数、OCR 单独测
+<span class="n">9</span>. 换压缩器要重训对齐层，或在同类任务上重新验收
+<span class="n">10</span>. 压缩可回看：至少保留索引或原始特征，避免不可逆剪枝</div>
+
+    <h3>12.2 成本粗算模板</h3>
+    <div class="math" style="font-size:clamp(18px,2.5vw,28px)">cost ≈ (fps × T × N<sub>frame</sub> / R) × price<sub>token</sub> + calls × price<sub>call</sub>
+      <small>T = 时长，N_frame = 每帧 token，R = 压缩比</small>
+    </div>
+    <p>把 R 从 1 调到 16，token 成本降 16 倍，但准确率不一定只降一点。先用小样本测出“R–准确率”曲线，再决定 R，而不是直接抄论文的 16×。</p>
+
+    <h3>12.3 三个常见坑</h3>
+    <div class="methods">
+      <div class="method"><span class="tag red">坑 1</span><h4>拿 MCQA 的压缩率直接用</h4><p>选择题能忍的压缩，微表情/OCR 往往忍不了。先在自己的细粒度集上验收。</p></div>
+      <div class="method"><span class="tag red">坑 2</span><h4>全片均匀采样</h4><p>静止段浪费预算，关键段又不够密。两段式几乎总是更划算。</p></div>
+      <div class="method"><span class="tag red">坑 3</span><h4>只报平均准确率</h4><p>不报 token、TTFT、时序指标，就无法判断“省下来的钱”是不是用证据换的。</p></div>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section class="chapter" id="library">
+    <div class="chapter-no">13</div>
+    <h2>资料库：这次找到的素材</h2>
+    <p class="lead">本机原来的三篇 + 这次新下载的 13 篇 + 一张按主题分组的链接地图。可以先读“三条经典路线”，再读“2026 训练无关”，最后看“微表情专用”。</p>
+
+    <div class="kicker">A · 本机已有</div>
+    <div class="ref-grid">
+      <div class="ref"><h4>VideoICL（CVPR 2025）</h4><p>视频示例塞不进上下文 → 检索 + 分批 + 置信度早停。<br><span class="id">~/研究/自学习模型标注优化/论文/VideoICL/VideoICL_CVPR2025.pdf</span></p></div>
+      <div class="ref"><h4>Multimodal Task Vectors</h4><p>把 many-shot 图文上下文压成任务向量，白盒方案。<br><span class="id">~/研究/自学习模型标注优化/论文/视觉任务向量/2406.15334v3.txt</span></p></div>
+      <div class="ref"><h4>MMLongBench</h4><p>长上下文 VLM 评测，含视频子任务。<br><span class="id">~/Zotero/storage/EJF7ZIFB/</span></p></div>
+    </div>
+
+    <div class="kicker">B · 这次新下载（PDF 在 video-llm-papers/）</div>
+    <div class="ref-grid">
+      <div class="ref"><h4>LongVU <span class="id">2410.17434</span></h4><p>时空自适应压缩：DINOv2 去重 + text-guided 选择性保留 + 跨帧空间压缩；8k 上下文放一小时视频。</p></div>
+      <div class="ref"><h4>Video-XL <span class="id">2409.14485</span></h4><p>Visual Summarization Token，按区间摘要 KV；16× 压缩、单卡 A100 上千帧。</p></div>
+      <div class="ref"><h4>LLaMA-VID <span class="id">2311.17043</span></h4><p>每帧 2 token（context + content），10K 帧，小时级视频。</p></div>
+      <div class="ref"><h4>Video-XL-Pro <span class="id">2503.18478</span></h4><p>ReCoT 重建式压缩；3B 模型单卡 A100 处理 8K 帧。</p></div>
+      <div class="ref"><h4>Fre-Res <span class="id">2605.16366</span></h4><p>空间锚点 + 时间残差频率 token；16 帧配置、8 个 anchor 帧、时间 1D-DCT。</p></div>
+      <div class="ref"><h4>VidToC <span class="id">2611.25574</span></h4><p>受控评测：压缩行为依赖任务与 backbone，不能假设可移植。</p></div>
+      <div class="ref"><h4>Time Flies <span class="id">2612.12221</span></h4><p>极限压缩下时序先坏；潜空间重建 + 39M 轻量压缩器。</p></div>
+      <div class="ref"><h4>SToP <span class="id">2604.20937</span></h4><p>training-free 剪枝在细粒度任务上坍塌；sink token 是元凶。</p></div>
+      <div class="ref"><h4>F-16 <span class="id">2503.13956</span></h4><p>16fps + 每秒 clip 内压缩；每个视频 1,760 帧。</p></div>
+      <div class="ref"><h4>SlowFocus <span class="id">2602.03589</span></h4><p>先定位相关时间段，再局部密集采样；FineAction-CGR。</p></div>
+      <div class="ref"><h4>MELLM <span class="id">2505.07007</span></h4><p>MEFlowNet 光流估计；54,611 个 onset–apex 图像对。</p></div>
+      <div class="ref"><h4>DEFT-LLM <span class="id">2511.10948</span></h4><p>解耦静态外观与动态运动；Uni-MER 用光流 + AU 双约束。</p></div>
+      <div class="ref"><h4>From Seconds to Hours <span class="id">2409.18938</span></h4><p>长视频理解综述：图像、短视频、长视频的设计差异。</p></div>
+    </div>
+
+    <div class="kicker">C · 评测与模型链接</div>
+    <div class="ref-grid">
+      <div class="ref"><h4>Video-MME</h4><p>综合视频理解基准。<br><span class="id">2405.21075</span></p></div>
+      <div class="ref"><h4>Video-MME-v2</h4><p>下一代综合基准。<br><span class="id">2604.05015</span></p></div>
+      <div class="ref"><h4>LongVideoBench</h4><p>长上下文交错视频-语言理解。<br><span class="id">2407.15754</span></p></div>
+      <div class="ref"><h4>MLVU</h4><p>多任务长视频理解。<br><span class="id">2406.04264</span></p></div>
+      <div class="ref"><h4>LVBench</h4><p>极长视频理解。<br><span class="id">2406.08035</span></p></div>
+      <div class="ref"><h4>MEGC2026 VQA</h4><p>微表情视觉问答。<br><span class="id">2603.08927</span></p></div>
+      <div class="ref"><h4>Qwen3-VL</h4><p>原生 256K 交错上下文，可外推 1M；时间戳交错。<br><span class="id">2511.21631</span></p></div>
+      <div class="ref"><h4>Qwen2.5-VL</h4><p>动态分辨率 + 绝对时间编码。<br><span class="id">2502.13923</span></p></div>
+      <div class="ref"><h4>InternVL-X</h4><p>高效视觉 token 压缩。<br><span class="id">2503.21307</span></p></div>
+      <div class="ref"><h4>LLaVA-OneVision-2</h4><p>codec-stream tokenization + JumpScore。<br><span class="id">2605.25979</span></p></div>
+    </div>
+
+    <div class="kicker">D · 阅读顺序</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>顺序</th><th>读什么</th><th>重点看</th><th>预计</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>LongVU / Video-XL / LLaMA-VID</td><td>三条最经典的压缩路线：时空自适应、KV 摘要、每帧 2 token</td><td>2–3 小时</td></tr>
+          <tr><td>2</td><td>VidToC / SToP / Time Flies</td><td>压缩什么时候会坏、为什么坏、坏在哪个维度</td><td>2 小时</td></tr>
+          <tr><td>3</td><td>TeQCo / SERA / NOVATE / PURA</td><td>2026 训练无关压缩怎么做预算分配和时间覆盖</td><td>3–4 小时</td></tr>
+          <tr><td>4</td><td>Fre-Res / LLaVA-OneVision-2</td><td>换基：空间锚点 + 时间残差 / codec-stream</td><td>2 小时</td></tr>
+          <tr><td>5</td><td>F-16 / SlowFocus / MELLM / DEFT-LLM</td><td>高帧率、局部密集、光流/AU 侧信道，直接服务微表情</td><td>3 小时</td></tr>
+          <tr><td>6</td><td>ReMem / REVIVE / LAMP / ReMind</td><td>流式场景：什么时候忘、什么时候回看</td><td>2 小时</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note good">
+      <b>资料包位置：</b><code>~/研究/he/开源he/video-llm-papers/</code>，索引在 <code>sources.md</code>。如果某篇 PDF 下载不完整，告诉我编号，我重新拉。
+    </div>
+  </section>
+
+</main>
+
+<div class="end">
+  <div class="wrap">
+    <p class="big">视频输入的核心不是“选哪个模型”，<br>而是<span class="hl-y">先问任务要保留什么</span>，<br>再决定在哪一层少压。</p>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    视频，如何挤进大模型？· 2026-12-11 · 本地 PDF + arXiv 检索 · 2026 年条目多为预印本，结论请按原文核对
+  </div>
+</footer>
+
+</body>
+</html>
