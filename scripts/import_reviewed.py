@@ -6,6 +6,7 @@ import re
 import subprocess
 
 from build_research_pages import build
+from subprocess import CalledProcessError
 
 BASE = Path(__file__).resolve().parents[1]
 
@@ -21,9 +22,16 @@ def main():
     p.add_argument('--confirm-public',action='store_true',required=True,
                    help='Attest that the report was read and approved for public Internet distribution.')
     args=p.parse_args()
-    head=git(args.private_repo,'rev-parse','--verify','refs/remotes/origin/main^{commit}').strip()
+    repo=args.private_repo.expanduser().resolve()
     day=args.date.isoformat()
-    report=git(args.private_repo,'show',head+':research/weekly/'+day+'.md')
+    try:
+        git(repo,'fetch','origin','main')
+        head=git(repo,'rev-parse','--verify','FETCH_HEAD^{commit}').strip()
+        report=git(repo,'show',head+':research/weekly/'+day+'.md')
+    except CalledProcessError as exc:
+        if exc.cmd[-1].endswith('.md') or 'path' in exc.stderr.lower():
+            p.error(f'research/weekly/{day}.md is not on private origin/main. Review and merge that day’s private research PR first; this exporter intentionally refuses unmerged PR branches.')
+        p.error('Could not read latest private origin/main. Check network and private-repo access, then retry.')
     # Basic guard, not a substitute for the explicit human publication review.
     if re.search(r'baidu-int\.com|localhost|/Users/|file://|\b(?:ghp_|github_pat_|sk-)[A-Za-z0-9_-]{16,}',report,re.I):
         p.error('suspected private link, path or credential; redact and re-review before exporting')
